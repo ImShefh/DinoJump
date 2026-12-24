@@ -1,0 +1,217 @@
+* { box-sizing: border-box; }
+
+:root {
+    --sky: #eaf5df;
+    --green-dark: #355c43;
+    --green: #5d8a58;
+    --green-mid: #83ad70;
+    --green-light: #c8dfb8;
+    --earth: #9a744d;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    background: #dcebd2;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+.game-rect {
+    position: relative;
+    overflow: hidden;
+    width: min(1115px, 100%);
+    aspect-ratio: 1115 / 360;
+    min-height: 220px;
+    background-color: var(--sky);
+    background-image: url("../images/background.png");
+    background-size: auto 100%;
+    background-repeat: repeat-x;
+    background-position: 0 0;
+    border: 4px solid rgba(75, 116, 72, .22);
+    border-radius: 16px;
+    box-shadow: 0 14px 36px rgba(57, 91, 54, .16);
+    touch-action: none;
+    user-select: none;
+}
+
+/* A small, friendly forest-green dinosaur in the same soft cartoon style. */
+.hero {
+    position: absolute;
+    z-index: 3;
+    left: 6%;
+    top: 0;
+    width: 58px;
+    height: 54px;
+    background: #65965b;
+    border: 3px solid #355c43;
+    border-radius: 48% 45% 30% 28%;
+    box-shadow: inset -7px -4px 0 rgba(44, 91, 54, .12);
+    will-change: transform;
+    animation: dinoRun .24s ease-in-out infinite alternate;
+}
+@keyframes dinoRun {
+    from { margin-top: 0; }
+    to { margin-top: -2px; }
+}
+.hero--airborne { animation: none; }
+.hero__leg {
+    position: absolute;
+    z-index: -1;
+    bottom: -8px;
+    width: 9px;
+    height: 13px;
+    background: #65965b;
+    border: 2px solid #355c43;
+    border-radius: 2px 2px 5px 5px;
+    transform-origin: top center;
+}
+.hero__leg--left { left: 13px; animation: legRun .24s ease-in-out infinite alternate; }
+.hero__leg--right { right: 12px; animation: legRun .24s ease-in-out infinite alternate-reverse; }
+.hero--airborne .hero__leg { animation: none; transform: rotate(12deg); }
+@keyframes legRun {
+    from { transform: rotate(22deg) translateY(-1px); }
+    to { transform: rotate(-22deg) translateY(1px); }
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 17px;
+    left: -14px;
+    bottom: 3px;
+    background: #65965b;
+    border: 3px solid #355c43;
+    border-right: 0;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    right: 10px;
+    top: 12px;
+    background: #263f32;
+    border-radius: 50%;
+    box-shadow: -1px 15px 0 -1px #d9e9bd;
+}
+
+.obstacle {
+    position: absolute;
+    z-index: 2;
+    bottom: 23%;
+    filter: drop-shadow(0 3px 0 rgba(47, 78, 47, .12));
+    will-change: transform;
+}
+
+/* All obstacle types share the same outline and muted forest palette. */
+.obstacle--cactus {
+    width: 40px;
+    height: 55px;
+    background: #6f9c61;
+    border: 3px solid #426d4a;
+    border-radius: 13px 13px 5px 5px;
+}
+.obstacle--cactus::before,
+.obstacle--cactus::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 22px;
+    background: #6f9c61;
+    border: 3px solid #426d4a;
+    border-radius: 9px 9px 3px 3px;
+}
+.obstacle--cactus::before { left: -11px; top: 17px; border-right: 0; }
+.obstacle--cactus::after { right: -11px; top: 8px; border-left: 0; }
+
+.obstacle--rock {
+    width: 49px;
+    height: 32px;
+    background: #9ba88c;
+    border: 3px solid #647b60;
+    border-radius: 48% 52% 28% 32%;
+    clip-path: polygon(0 100%, 8% 47%, 34% 10%, 66% 0, 92% 45%, 100% 100%);
+}
+.obstacle--rock::after {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 8px;
+    width: 13px;
+    height: 5px;
+    background: rgba(235, 242, 218, .55);
+    border-radius: 50%;
+    transform: rotate(-20deg);
+}
+
+.obstacle--stump {
+    width: 39px;
+    height: 46px;
+    background: repeating-linear-gradient(90deg, #a98258 0 8px, #967149 8px 13px);
+    border: 3px solid #765b40;
+    border-bottom: 0;
+    border-radius: 8px 8px 2px 2px;
+}
+.obstacle--stump::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: -5px;
+    height: 10px;
+    background: #c5a477;
+    border: 3px solid #765b40;
+    border-radius: 50%;
+}
+
+.obstacle--bush {
+    width: 54px;
+    height: 39px;
+    background:
+        radial-gradient(circle at 18% 70%, #6f9b61 0 15px, transparent 15.5px),
+        radial-gradient(circle at 46% 42%, #86ad70 0 18px, transparent 18.5px),
+        radial-gradient(circle at 78% 70%, #5d8957 0 15px, transparent 15.5px);
+}
+.obstacle--bush::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 6px;
+    bottom: 0;
+    height: 5px;
+    background: #426d4a;
+    border-radius: 5px;
+}
+
+.game-message {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: var(--green-dark);
+    text-align: center;
+    background: rgba(234, 245, 223, .9);
+    font-weight: bold;
+    font-size: clamp(18px, 3vw, 28px);
+    cursor: pointer;
+}
+.game-message small { font-size: clamp(11px, 1.5vw, 14px); font-weight: normal; }
+
+@media (max-width: 600px) {
+    .game-rect { min-height: 180px; border-radius: 12px; }
+    .hero__leg { height: 10px; bottom: -7px; }
+    .hero { width: 46px; height: 44px; }
+    .obstacle--cactus { width: 33px; height: 46px; }
+    .obstacle--rock { width: 42px; height: 28px; }
+    .obstacle--stump { width: 33px; height: 39px; }
+    .obstacle--bush { width: 46px; height: 33px; }
+}
