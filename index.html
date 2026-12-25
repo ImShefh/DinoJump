@@ -1,15 +1,173 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dinojump</title>
-    <link rel="stylesheet" href="./css/style.css">
-    <script src="./scripts/main.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17231f">
+  <meta name="description" content="DinoJump — пиксельный раннер с таблицей рекордов.">
+  <title>DinoJump — пиксельный раннер</title>
+  <link rel="preload" href="images/desert_background.png" as="image">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <main class="game-rect" id="game">
-        <div class="hero" id="hero"><span class="hero__leg hero__leg--left"></span><span class="hero__leg hero__leg--right"></span></div>
-    </main>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="DinoJump — главная">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span class="brand-name">DINO<span>JUMP</span></span>
+      </a>
+
+      <div class="topbar-right">
+        <div class="player-chip" title="Текущий игрок">
+          <span class="online-dot" aria-hidden="true"></span>
+          <span id="headerPlayer">Гость</span>
+        </div>
+        <div class="score-card" aria-live="polite">
+          <span class="score-label">СЧЁТ</span>
+          <strong id="score">00000</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="game-section" aria-label="Игра DinoJump">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PIXEL RUNNER</p>
+          <h1>Проверь свою реакцию</h1>
+        </div>
+        <div class="game-status"><span class="status-dot" aria-hidden="true"></span> Бесконечный забег</div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-frame" id="gameArea">
+          <canvas
+            id="game"
+            width="1000"
+            height="360"
+            aria-label="Игровое поле DinoJump. Левая кнопка мыши — прыжок, правая кнопка мыши — присесть."
+          ></canvas>
+
+          <div class="overlay" id="startScreen">
+            <form class="dialog" id="startForm">
+              <div class="dialog-icon" aria-hidden="true">D</div>
+              <p class="dialog-kicker">DINOJUMP</p>
+              <h2>Готов к забегу?</h2>
+              <label class="visually-hidden" for="nickname">Ник игрока</label>
+              <input
+                id="nickname"
+                type="text"
+                maxlength="16"
+                placeholder="Введи свой ник"
+                autocomplete="nickname"
+                required
+              >
+              <button class="primary-button" id="startButton" type="submit" disabled>Загрузка...</button>
+              <p class="dialog-footnote">Рекорды сохраняются в этом браузере</p>
+            </form>
+          </div>
+
+          <div class="overlay hidden" id="gameOverScreen">
+            <div class="dialog result-dialog">
+              <div class="result-icon" aria-hidden="true">★</div>
+              <p class="dialog-kicker">ЗАБЕГ ЗАВЕРШЁН</p>
+              <h2>Отличная попытка!</h2>
+              <div class="result-score">
+                <span>ТВОЙ РЕЗУЛЬТАТ</span>
+                <strong id="finalScore">0</strong>
+              </div>
+              <button class="primary-button" id="restartButton" type="button">Играть ещё</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="controls-panel" aria-labelledby="controlsTitle">
+          <div class="controls-heading">
+            <div>
+              <p class="eyebrow">УПРАВЛЕНИЕ</p>
+              <h2 id="controlsTitle">Все способы управления</h2>
+            </div>
+            <span class="controls-note">Выбери удобный способ</span>
+          </div>
+
+          <div class="control-guides">
+            <article class="control-guide">
+              <div class="control-icon jump-icon" aria-hidden="true">↑</div>
+              <div class="control-copy">
+                <strong>Прыжок</strong>
+                <div class="key-list" aria-label="Левая кнопка мыши, пробел, стрелка вверх или W">
+                  <kbd>ЛКМ</kbd><kbd>Space</kbd><kbd>↑</kbd><kbd>W</kbd>
+                </div>
+                <p>Нажми один раз, чтобы перепрыгнуть препятствие.</p>
+              </div>
+            </article>
+
+            <article class="control-guide">
+              <div class="control-icon duck-icon" aria-hidden="true">↓</div>
+              <div class="control-copy">
+                <strong>Присесть</strong>
+                <div class="key-list" aria-label="Правая кнопка мыши, стрелка вниз или S">
+                  <kbd>ПКМ</kbd><kbd>↓</kbd><kbd>S</kbd>
+                  <span class="hold-tag">УДЕРЖИВАТЬ</span>
+                </div>
+                <p>Удерживай, чтобы пропустить препятствие сверху.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="touch-controls" aria-label="Сенсорное управление">
+            <span class="touch-label">НА ЭКРАНЕ</span>
+            <button id="jumpButton" class="touch-button jump-touch" type="button" aria-label="Прыжок">
+              <span aria-hidden="true">↑</span> Прыжок
+            </button>
+            <button id="duckButton" class="touch-button duck-touch" type="button" aria-label="Удерживай, чтобы присесть">
+              <span aria-hidden="true">↓</span> Присесть
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="dashboard" aria-label="Статистика игрока">
+      <section class="panel leaderboard-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ЛУЧШИЕ ИГРОКИ</p>
+            <h2>TOP 10</h2>
+          </div>
+          <span class="panel-badge">РЕКОРДЫ</span>
+        </div>
+        <ol id="leaderboard" class="leaderboard" aria-live="polite"></ol>
+      </section>
+
+      <section class="panel player-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">ТВОЯ СТАТИСТИКА</p>
+            <h2>Игрок</h2>
+          </div>
+          <button class="text-button" id="changeNameButton" type="button">Сменить ник</button>
+        </div>
+        <div class="player-details">
+          <div class="player-avatar" aria-hidden="true">D</div>
+          <div class="player-meta">
+            <span class="small-label">ИГРОК</span>
+            <strong id="playerName">Гость</strong>
+          </div>
+          <div class="best-score-box">
+            <span class="small-label">ЛИЧНЫЙ РЕКОРД</span>
+            <strong id="bestScore">0</strong>
+          </div>
+        </div>
+        <p class="local-note">Таблица рекордов хранится локально на этом устройстве.</p>
+      </section>
+    </section>
+
+    <footer class="footer">
+      <span>DINOJUMP</span>
+      <span>Беги дальше. Бей свой рекорд.</span>
+    </footer>
+  </main>
+
+  <script src="scripts/game.js" defer></script>
 </body>
 </html>
