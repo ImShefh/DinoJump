@@ -4,7 +4,15 @@ A small browser game made with plain HTML, CSS and JavaScript.
 
 ## Run locally
 
+<<<<<<< HEAD
 Open `index.html` in a browser. No build tools or dependencies are required.
+=======
+### Или
+1. Зайди по ссылке - https://imshefh.github.io/DinoJump/
+2. Играй
+
+## Управление
+>>>>>>> 7fb399242c1de273d3927a72c2f1bc1ea6d9cd3e
 
 ## Publish with GitHub Pages
 
